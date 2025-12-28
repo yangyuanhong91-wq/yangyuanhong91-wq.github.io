@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小风扇</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .fan-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin-bottom: 30px;
+        }
+
+        .fan-base {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 120px;
+            background-color: #333;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .fan-rod {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 80px;
+            background-color: #333;
+        }
+
+        .fan-head {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background-color: #fff;
+            border: 5px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .fan-center {
+            width: 40px;
+            height: 40px;
+            background-color: #ff6b6b;
+            border-radius: 50%;
+            border: 3px solid #333;
+            position: relative;
+            z-index: 10;
+        }
+
+        .fan-blade {
+            position: absolute;
+            width: 80px;
+            height: 180px;
+            background-color: #4ecdc4;
+            border-radius: 50% 50% 0 0;
+            transform-origin: bottom center;
+            opacity: 0.8;
+        }
+
+        .blade-1 {
+            transform: rotate(0deg);
+        }
+
+        .blade-2 {
+            transform: rotate(120deg);
+        }
+
+        .blade-3 {
+            transform: rotate(240deg);
+        }
+
+        @keyframes rotate {
+            from {
+                transform: translate(-50%, -50%) rotate(0deg);
+            }
+            to {
+                transform: translate(-50%, -50%) rotate(360deg);
+            }
+        }
+
+        .fan-head.rotating {
+            animation: rotate 0.5s linear infinite;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #startBtn {
+            background-color: #4ecdc4;
+            color: white;
+        }
+
+        #startBtn:hover {
+            background-color: #45b7aa;
+        }
+
+        #stopBtn {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        #stopBtn:hover {
+            background-color: #ee5a52;
+        }
+
+        .timer-input {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            width: 100px;
+            text-align: center;
+        }
+
+        .countdown {
+            font-size: 18px;
+            color: #333;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="fan-container">
+        <div class="fan-base"></div>
+        <div class="fan-rod"></div>
+        <div class="fan-head" id="fanHead">
+            <div class="fan-blade blade-1"></div>
+            <div class="fan-blade blade-2"></div>
+            <div class="fan-blade blade-3"></div>
+            <div class="fan-center"></div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button id="startBtn">开始</button>
+        <button id="stopBtn">暂停</button>
+        <input type="text" id="timerInput" class="timer-input" placeholder="秒">
+        <button id="timerBtn">定时开始</button>
+        <span id="countdown" class="countdown"></span>
+    </div>
+
+    <script>
+        const fanHead = document.getElementById('fanHead');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const timerInput = document.getElementById('timerInput');
+        const timerBtn = document.getElementById('timerBtn');
+        const countdown = document.getElementById('countdown');
+
+        let timer = null;
+        let remaining = 0;
+
+        startBtn.addEventListener('click', () => {
+            fanHead.classList.add('rotating');
+        });
+
+        stopBtn.addEventListener('click', () => {
+            fanHead.classList.remove('rotating');
+            clearTimer();
+        });
+
+        timerInput.addEventListener('input', (e) => {
+            // 只允许输入整数
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        });
+
+        timerBtn.addEventListener('click', () => {
+            const seconds = parseInt(timerInput.value, 10);
+            if (isNaN(seconds) || seconds <= 0) {
+                alert('请输入有效的正整数秒数');
+                return;
+            }
+            clearTimer();
+            remaining = seconds;
+            countdown.textContent = `倒计时: ${remaining} 秒`;
+            fanHead.classList.add('rotating');
+            timer = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    fanHead.classList.remove('rotating');
+                    countdown.textContent = '时间到！';
+                    clearTimer();
+                } else {
+                    countdown.textContent = `倒计时: ${remaining} 秒`;
+                }
+            }, 1000);
+        });
+
+        function clearTimer() {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+        }
+    </script>
+</body>
+</html>
